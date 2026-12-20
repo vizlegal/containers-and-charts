@@ -1,6 +1,6 @@
 ARG elixir_ver="1.20.5"
-ARG otp_ver="29.1.3"
-ARG debian="trixie-20261123"
+ARG otp_ver="29.2"
+ARG debian="trixie-20261218"
 ARG variant="-slim"
 
 FROM hexpm/elixir:${elixir_ver}-erlang-${otp_ver}-debian-${debian}${variant}

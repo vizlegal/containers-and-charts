@@ -26,17 +26,32 @@ build step). To run the amd64 variant locally, pass it too:
     podman run --rm --platform linux/amd64 -e ERL_FLAGS="+JMsingle true" \
       rg.fr-par.scw.cloud/vizlegal/elixir-nodejs:1.20-otp29-node26-trixie bash -c 'uname -m && elixir -v'
 
+## Tags
+
+Push each build under two tags:
+
+- an exact tag, e.g. `1.20.5-otp29.2-node26-trixie`, which the repos' Dockerfiles and CI `image:` use;
+- the floating tag `1.20-otp29-node26-trixie`, for anyone who wants the latest build.
+
+The repos pin the exact tag because the CI runners pull only images they don't have
+(pull policy `if-not-present`). A rebuilt floating tag can stay stale on a runner.
+
 ## Build MultiArch with Docker
 
-    docker buildx build --push --platform linux/arm64,linux/amd64 --tag rg.fr-par.scw.cloud/vizlegal/elixir-nodejs:1.20-otp29-node26-trixie .
+    docker buildx build --push --pull --platform linux/arm64,linux/amd64 \
+      --tag rg.fr-par.scw.cloud/vizlegal/elixir-nodejs:1.20.5-otp29.2-node26-trixie \
+      --tag rg.fr-par.scw.cloud/vizlegal/elixir-nodejs:1.20-otp29-node26-trixie .
 
 The versions default to the ones in the Dockerfile. To pick up a newer OTP patch or Debian
 security fixes, bump `otp_ver` / `debian` to a newer
 [hexpm/elixir tag](https://hub.docker.com/r/hexpm/elixir/tags) and rebuild with `--pull`:
 
     docker buildx build --push --pull --platform linux/arm64,linux/amd64 \
-      --build-arg otp_ver=29.1.3 --build-arg debian=trixie-20261123 \
+      --build-arg otp_ver=29.2 --build-arg debian=trixie-20261218 \
+      --tag rg.fr-par.scw.cloud/vizlegal/elixir-nodejs:1.20.5-otp29.2-node26-trixie \
       --tag rg.fr-par.scw.cloud/vizlegal/elixir-nodejs:1.20-otp29-node26-trixie .
+
+Then move the repos that use this image to the new exact tag.
 
 ## check image
 
